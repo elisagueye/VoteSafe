@@ -1,0 +1,197 @@
+{% extends "base_electeur.html" %}
+{% load static %}
+
+{% block title %}Voter — {{ election.titre }} · VoteSafe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cand-option { cursor: pointer; transition: background .15s, border-color .15s; }
+    .cand-option:hover { background: #f6fbf7; }
+    /* Met en avant le candidat sélectionné (CSS :has, sans script — CSP-safe). */
+    .cand-option:has(input:checked) {
+        background: #eaf6ee;
+        border-left: 4px solid var(--senegal-vert);
+    }
+    .cand-avatar {
+        width: 56px; height: 56px; border-radius: 50%;
+        object-fit: cover; flex-shrink: 0;
+        border: 2px solid #e5e7eb; background: #fff;
+    }
+    .cand-avatar-vide {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 700; color: var(--senegal-vert); background: #eaf6ee;
+        font-size: 1.25rem;
+    }
+    .cand-logo {
+        height: 22px; width: auto; max-width: 60px;
+        object-fit: contain; vertical-align: middle;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{% url 'auth_session:dashboard' %}" class="text-decoration-none">Mon espace</a></li>
+                    <li class="breadcrumb-item active">Voter</li>
+                </ol>
+            </nav>
+
+            <div class="card card-institutionnelle">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <span class="badge bg-success mb-3">SCRUTIN OUVERT</span>
+                        <h1 class="h3">{{ election.titre }}</h1>
+                        <p class="text-muted small mb-0">
+                            {{ election.get_type_election_display }} — Tour {{ election.tour }}
+                        </p>
+                    </div>
+
+                    {% if deja_vote %}
+                        <div class="alert alert-success text-center">
+                            <i class="bi bi-check-circle-fill fs-3 d-block mb-2"></i>
+                            <strong>Vous avez déjà voté</strong> pour ce scrutin.<br>
+                            <span class="small">Merci pour votre participation citoyenne.</span>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'auth_session:dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour à mon espace
+                            </a>
+                        </div>
+                    {% else %}
+
+                    <div class="alert alert-light border small d-flex gap-2">
+                        <i class="bi bi-shield-lock-fill text-success fs-5"></i>
+                        <div>
+                            <strong>Votre vote est secret.</strong> Personne — pas même
+                            l'administration — ne peut savoir pour qui vous votez.
+                            Choisissez simplement votre candidat ci-dessous.
+                        </div>
+                    </div>
+
+                    <div id="vote-error" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="vote-form"
+                          data-endpoint="{% url 'voting:soumettre' election.id %}"
+                          data-election-id="{{ election.id }}"
+                          data-election-titre="{{ election.titre }}">
+                        {% csrf_token %}
+
+                        <h5 class="mt-4 mb-3">Choisissez votre candidat</h5>
+                        <div class="list-group mb-4">
+                            {% for c in candidats %}
+                            <label class="list-group-item list-group-item-action cand-option d-flex gap-3 align-items-center py-3">
+                                <input type="radio" class="form-check-input flex-shrink-0 fs-5"
+                                       name="candidat" value="{{ c.numero_ordre }}"
+                                       data-nom="{{ c.nom_complet }}" id="cand-{{ c.id }}">
+                                {% if c.photo %}
+                                <img src="{{ c.photo.url }}" class="cand-avatar" alt="Photo de {{ c.nom_complet }}">
+                                {% else %}
+                                <span class="cand-avatar cand-avatar-vide">{{ c.numero_ordre }}</span>
+                                {% endif %}
+                                <span class="flex-grow-1">
+                                    <strong class="fs-5">{{ c.numero_ordre }}. {{ c.nom_complet }}</strong>
+                                    {% if c.parti %}
+                                    <br>
+                                    <span class="text-muted d-inline-flex align-items-center gap-2 mt-1">
+                                        {% if c.logo_parti %}
+                                        <img src="{{ c.logo_parti.url }}" class="cand-logo" alt="Logo {{ c.parti }}">
+                                        {% endif %}
+                                        {{ c.parti }}
+                                    </span>
+                                    {% endif %}
+                                </span>
+                            </label>
+                            {% empty %}
+                            <div class="alert alert-warning">Aucun candidat enregistré.</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-senegal btn-lg">
+                                <i class="bi bi-check2-square"></i> Voter
+                            </button>
+                        </div>
+                    </form>
+
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ─── Modal de confirmation avant envoi ──────────────────────────── #}
+<div class="modal fade" id="confirm-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-question-circle text-success"></i> Confirmer votre vote</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="mb-1">Vous êtes sur le point de voter pour :</p>
+                <p class="fs-4 fw-bold text-success" id="confirm-candidat-nom">—</p>
+                <p class="small text-muted mb-0">
+                    Ce choix est définitif. Vous ne pourrez voter qu'une seule fois.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Annuler
+                </button>
+                <button type="button" class="btn btn-senegal" id="confirm-vote-btn">
+                    Oui, je confirme mon vote
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ─── Modal de succès avec récépissé ─────────────────────────────── #}
+<div class="modal fade" id="success-modal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4 p-md-5">
+                <i class="bi bi-shield-check-fill display-3 text-success"></i>
+                <h4 class="mt-3">Vote enregistré !</h4>
+                <p class="text-muted">
+                    Votre récépissé a été téléchargé automatiquement et
+                    sauvegardé dans ce navigateur.
+                </p>
+
+                <div class="alert alert-light border text-start small">
+                    <label class="fw-semibold d-block mb-1">
+                        <i class="bi bi-key"></i> Votre code de preuve :
+                    </label>
+                    <input type="text" id="code-affiche" class="form-control form-control-sm font-monospace"
+                           readonly>
+                    <div class="mt-2 text-muted">
+                        Pas d'inquiétude : ce code est déjà sauvegardé.
+                        Lors de la révélation, tout sera pré-rempli.
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="redownload-btn">
+                        <i class="bi bi-download"></i> Re-télécharger mon récépissé
+                    </button>
+                    <button type="button" class="btn btn-senegal" id="continue-btn">
+                        <i class="bi bi-check2"></i> J'ai compris, continuer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{# ?v= : cache-busting — force le navigateur à recharger le JS après mise à jour. #}
+<script src="{% static 'voting/commitment.js' %}?v=5"></script>
+{% endblock %}

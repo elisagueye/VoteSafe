@@ -1,0 +1,82 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Fichier électoral · Console CENA{% endblock %}
+{% block crumb %}Électorat{% endblock %}
+{% block page_title %}Fichier électoral{% endblock %}
+
+{% block content %}
+{# ── Carte d'import avec vérification d'intégrité ── #}
+<div class="card-soft mb-4">
+    <div class="p-3 border-bottom"><strong><i class="bi bi-shield-lock text-success"></i> Importer le fichier électoral (intégrité vérifiée)</strong></div>
+    <div class="p-3">
+        <form method="post" action="{% url 'administration:fichier_import' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">1. Fichier CSV (UTF-8)</label>
+                    <input type="file" name="csv" accept=".csv,text/csv" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">
+                        2. Hash d'origine — SHA-256 officiel (64 hex)
+                    </label>
+                    <input type="text" name="hash_attendu" class="form-control font-monospace"
+                           placeholder="ex. a1b2c3… (64 caractères)"
+                           pattern="[0-9a-fA-F]{64}" minlength="64" maxlength="64" required>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-cena"><i class="bi bi-cloud-upload"></i> Vérifier &amp; importer</button>
+            </div>
+        </form>
+
+        <div class="alert alert-light border small mt-3 mb-0">
+            <i class="bi bi-shield-check text-success"></i>
+            <strong>Vérification d'intégrité (DevSecOps)</strong> — Le système recalcule le
+            SHA-256 du fichier et le compare au hash officiel de la CENA (reçu par un
+            canal séparé). Si le fichier a été <strong>modifié ou altéré</strong>, l'import est
+            <strong>refusé</strong> et l'incident journalisé.
+            <hr class="my-2">
+            <strong>Format attendu</strong> — en-tête (1<sup>re</sup> ligne) :<br>
+            <code>num_cni, num_carte_electeur, nom, prenoms, date_naissance, lieu_naissance, sexe, adresse, region, departement, commune, centre_vote, bureau_vote</code><br>
+            <span class="text-muted">
+                La géographie (région → département → commune → centre → bureau) est
+                <strong>créée directement depuis le fichier</strong>. Le N° CNI est pseudonymisé
+                (HMAC-SHA256), les données personnelles chiffrées (AES-256). Le fichier en
+                clair n'est jamais écrit sur disque.<br>
+                💡 Obtenez le hash de votre fichier :
+                <code>python manage.py hash_fichier &lt;chemin.csv&gt;</code>
+            </span>
+        </div>
+    </div>
+</div>
+
+{# ── Liste des éligibilités ── #}
+<div class="card-soft">
+    <div class="p-3 border-bottom text-muted small">
+        <i class="bi bi-info-circle"></i> <strong>{{ total }}</strong> pseudonyme(s) éligible(s) —
+        aucune identité en clair (seul le pseudonyme HMAC est visible).
+    </div>
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead><tr><th>Pseudonyme (HMAC)</th><th>Bureau de vote</th><th>Commune</th><th>Importé le</th></tr></thead>
+            <tbody>
+            {% for e in page %}
+                <tr>
+                    <td><code class="small">{{ e.pseudonyme|slice:":20" }}…</code></td>
+                    <td class="small">{{ e.bureau_vote.lieu_vote.nom }} — n°{{ e.bureau_vote.numero }}</td>
+                    <td class="small text-muted">{{ e.bureau_vote.lieu_vote.commune.nom }}</td>
+                    <td class="small text-muted">{{ e.date_import|date:"d/m/Y H:i" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox display-6 d-block mb-2 opacity-50"></i>
+                    Fichier électoral vide. Importez un CSV ci-dessus.
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include "administration/_pagination.html" %}
+{% endblock %}

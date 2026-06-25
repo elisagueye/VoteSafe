@@ -1,0 +1,169 @@
+{% extends "administration/base_admin.html" %}
+{% load l10n %}
+{% block title %}{{ election.titre }} · Console CENA{% endblock %}
+{% block crumb %}Scrutins / {{ election.titre|truncatechars:30 }}{% endblock %}
+{% block page_title %}{{ election.titre }}{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    {# ── Colonne principale ── #}
+    <div class="col-lg-8">
+
+        {# Bandeau statut + actions ── #}
+        <div class="card-soft p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="badge-statut st-{{ election.statut|lower }}">{{ election.get_statut_display }}</span>
+                <span class="text-muted small ms-2">{{ election.get_type_election_display }} — Tour {{ election.tour }}</span>
+            </div>
+            <div class="d-flex gap-2">
+                {% if election.statut == Statut.PREPARATION %}
+                    <form method="post" action="{% url 'administration:election_action' election.id 'ouvrir' %}"
+                          data-confirm="Ouvrir le scrutin au vote ? Les candidats ne pourront plus être modifiés.">
+                        {% csrf_token %}
+                        <button class="btn btn-cena btn-sm"><i class="bi bi-unlock"></i> Ouvrir le scrutin</button>
+                    </form>
+                {% elif election.statut == Statut.OUVERTE %}
+                    <form method="post" action="{% url 'administration:election_action' election.id 'cloturer' %}"
+                          data-confirm="Clôturer le scrutin ? Plus aucun vote ne sera accepté.">
+                        {% csrf_token %}
+                        <button class="btn btn-warning btn-sm"><i class="bi bi-lock"></i> Clôturer</button>
+                    </form>
+                {% elif election.statut == Statut.CLOTUREE %}
+                    <form method="post" action="{% url 'administration:election_action' election.id 'publier' %}"
+                          data-confirm="Publier les résultats définitifs ?">
+                        {% csrf_token %}
+                        <button class="btn btn-primary btn-sm"><i class="bi bi-megaphone"></i> Publier les résultats</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Candidats ── #}
+        <div class="card-soft mb-3">
+            <div class="p-3 border-bottom"><strong><i class="bi bi-person-badge text-success"></i> Candidats</strong></div>
+            <div class="table-responsive">
+                <table class="table table-clean align-middle">
+                    <thead><tr><th>N°</th><th>Photo</th><th>Nom complet</th><th>Parti</th><th></th></tr></thead>
+                    <tbody>
+                    {% for c in candidats %}
+                        <tr>
+                            <td><span class="badge bg-success">{{ c.numero_ordre }}</span></td>
+                            <td>
+                                {% if c.photo %}
+                                <img src="{{ c.photo.url }}" alt="Photo de {{ c.nom_complet }}"
+                                     style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #e5e7eb;">
+                                {% else %}
+                                <span class="text-muted" title="Aucune photo"><i class="bi bi-person-circle fs-4"></i></span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ c.nom_complet }}</td>
+                            <td class="text-muted small">
+                                {% if c.logo_parti %}
+                                <img src="{{ c.logo_parti.url }}" alt="Logo {{ c.parti }}"
+                                     style="height:18px;width:auto;max-width:40px;object-fit:contain;" class="me-1">
+                                {% endif %}
+                                {{ c.parti|default:"—" }}
+                            </td>
+                            <td>
+                                {% if election.statut == Statut.PREPARATION %}
+                                <form method="post" action="{% url 'administration:candidat_supprimer' election.id c.id %}"
+                                      data-confirm="Retirer ce candidat ?">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">Aucun candidat. Ajoutez-en ci-dessous.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if election.statut == Statut.PREPARATION %}
+            <div class="p-3 border-top bg-light">
+                <div class="small fw-semibold text-muted mb-2"><i class="bi bi-plus-circle"></i> Ajouter un candidat</div>
+                <form method="post" action="{% url 'administration:candidat_ajouter' election.id %}"
+                      enctype="multipart/form-data" class="row g-2 align-items-end">
+                    {% csrf_token %}
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1">N°</label>{{ form.numero_ordre }}</div>
+                    <div class="col-6 col-md-4"><label class="form-label small mb-1">Nom complet</label>{{ form.nom_complet }}</div>
+                    <div class="col-12 col-md-6"><label class="form-label small mb-1">Parti / coalition</label>{{ form.parti }}</div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small mb-1"><i class="bi bi-person-bounding-box"></i> Photo du candidat</label>
+                        {{ form.photo }}
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small mb-1"><i class="bi bi-flag"></i> Logo du parti</label>
+                        {{ form.logo_parti }}
+                    </div>
+                    <div class="col-12 col-md-2 d-grid">
+                        <button class="btn btn-cena"><i class="bi bi-plus-lg"></i> Ajouter</button>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted">Formats image (JPG, PNG…), 2 Mo max. Optionnel mais recommandé pour aider les électeurs.</small>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        {# Résultats (si publiés) ── #}
+        {% if resultats %}
+        <div class="card-soft">
+            <div class="p-3 border-bottom"><strong><i class="bi bi-bar-chart text-success"></i> Résultats publiés</strong></div>
+            <div class="p-3">
+                {% for c in resultats.candidats %}
+                <div class="mb-3 d-flex gap-2 align-items-start">
+                    {% if c.photo_url %}
+                    <img src="{{ c.photo_url }}" alt="Photo de {{ c.nom_complet }}"
+                         style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #e5e7eb;flex-shrink:0;">
+                    {% else %}
+                    <span style="width:40px;height:40px;border-radius:50%;background:#eaf6ee;color:#00853f;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">{{ c.numero_ordre }}</span>
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold d-inline-flex align-items-center gap-2">
+                                {{ c.numero_ordre }}. {{ c.nom_complet }}
+                                {% if c.logo_url %}
+                                <img src="{{ c.logo_url }}" alt="Logo {{ c.parti }}"
+                                     style="height:16px;width:auto;max-width:36px;object-fit:contain;">
+                                {% endif %}
+                            </span>
+                            <span><strong>{{ c.voix }}</strong> voix ({{ c.pourcentage }}%)</span>
+                        </div>
+                        <div class="progress mt-1 rounded-pill" style="height:16px; background:#e9ecef;">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                 style="width: {{ c.pourcentage|unlocalize }}%; transition: width .6s ease;"
+                                 aria-valuenow="{{ c.pourcentage|unlocalize }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {# ── Colonne latérale : infos & stats ── #}
+    <div class="col-lg-4">
+        <div class="card-soft p-3 mb-3">
+            <h6 class="text-muted text-uppercase small mb-3">Calendrier</h6>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted small">Ouverture</span><span class="small fw-semibold">{{ election.date_ouverture|date:"d/m/Y H:i" }}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted small">Clôture</span><span class="small fw-semibold">{{ election.date_cloture|date:"d/m/Y H:i" }}</span></div>
+        </div>
+        <div class="card-soft p-3">
+            <h6 class="text-muted text-uppercase small mb-3">Participation</h6>
+            <div class="row text-center g-2">
+                <div class="col-4"><div class="h4 mb-0 text-success">{{ stats.participations }}</div><div class="small text-muted">Votants</div></div>
+                <div class="col-4"><div class="h4 mb-0 text-success">{{ stats.votes }}</div><div class="small text-muted">Votes</div></div>
+                <div class="col-4"><div class="h4 mb-0 text-success">{{ stats.reveles }}</div><div class="small text-muted">Révélés</div></div>
+            </div>
+        </div>
+        <a href="{% url 'administration:elections' %}" class="btn btn-outline-secondary w-100 mt-3">
+            <i class="bi bi-arrow-left"></i> Retour aux élections
+        </a>
+    </div>
+</div>
+{% endblock %}

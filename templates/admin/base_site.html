@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | VoteSafe — Console Admin CENA{% endblock %}
+
+{% block branding %}
+<h1 id="site-name" style="display: flex; align-items: center; gap: 0.7rem;">
+    <svg width="32" height="22" viewBox="0 0 30 20" aria-label="Drapeau Sénégal" style="flex-shrink: 0;">
+        <rect width="10" height="20" fill="#00853f"/>
+        <rect x="10" width="10" height="20" fill="#fdef42"/>
+        <rect x="20" width="10" height="20" fill="#e31b23"/>
+        <polygon points="15,7 15.9,9.6 18.5,9.6 16.3,11.2 17.2,13.8 15,12.2 12.8,13.8 13.7,11.2 11.5,9.6 14.1,9.6"
+                 fill="#00853f"/>
+    </svg>
+    <a href="{% url 'admin:index' %}" style="color: white; text-decoration: none;">
+        VoteSafe <span style="opacity: 0.8; font-weight: normal;">— Console Administrateur</span>
+    </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* ─── Theme Senegal pour Django admin ────────────────────────────── */
+    :root {
+        --primary: #00853f;
+        --secondary: #006a32;
+        --accent: #fdef42;
+        --link-fg: #00853f;
+        --link-hover-color: #006a32;
+        --header-bg: #00853f;
+        --breadcrumbs-bg: #006a32;
+        --button-bg: #00853f;
+        --button-hover-bg: #006a32;
+        --default-button-bg: #00853f;
+        --default-button-hover-bg: #006a32;
+    }
+    #header {
+        background: linear-gradient(90deg, #00853f 0%, #006a32 100%);
+        border-bottom: 4px solid #fdef42;
+    }
+    #branding h1, #branding h1 a:link, #branding h1 a:visited {
+        color: white;
+    }
+    div.breadcrumbs {
+        background: #006a32;
+        color: white;
+    }
+    div.breadcrumbs a {
+        color: #fdef42;
+    }
+    /* Boutons */
+    .button, input[type=submit], input[type=button], .submit-row input, a.button {
+        background: var(--primary);
+        color: white;
+    }
+    .button:hover, input[type=submit]:hover, input[type=button]:hover {
+        background: var(--secondary);
+    }
+    /* Liens */
+    a:link, a:visited {
+        color: var(--link-fg);
+    }
+    /* Logo CENA dans le footer */
+    #footer {
+        text-align: center;
+        padding: 1em;
+        font-size: 0.85em;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block footer %}
+<div id="footer">
+    VoteSafe — Console CENA · Plateforme nationale de vote électronique sécurisée<br>
+    © {% now "Y" %} République du Sénégal · Toute action est journalisée
+</div>
+{% endblock %}

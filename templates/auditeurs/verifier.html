@@ -1,0 +1,48 @@
+{% extends "auditeurs/base_auditeur.html" %}
+{% block title %}Vérification chaîne · Auditeur{% endblock %}
+{% block topbar_title %}Vérification de la chaîne d'audit{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5 text-center">
+                {% if ok %}
+                    <i class="bi bi-check-circle-fill display-1 text-success"></i>
+                    <h1 class="h4 mt-3 text-success">CHAÎNE INTACTE</h1>
+                    <p class="text-muted">
+                        Les <strong>{{ total }}</strong> entrées du journal forment
+                        une chaîne cryptographiquement cohérente.<br>
+                        Aucune modification rétroactive détectée.
+                    </p>
+                {% else %}
+                    <i class="bi bi-exclamation-triangle-fill display-1 text-danger"></i>
+                    <h1 class="h4 mt-3 text-danger">RUPTURE DÉTECTÉE</h1>
+                    <p>
+                        La chaîne a été cassée à partir de l'entrée
+                        <strong>#{{ id_rupture }}</strong>.<br>
+                        Total scanné : {{ total }}.
+                    </p>
+                    <div class="alert alert-warning small text-start mt-3">
+                        <strong>Action requise :</strong>
+                        <ul class="mb-0">
+                            <li>Consulter les logs PostgreSQL pour identifier l'auteur</li>
+                            <li>Vérifier que la RLS + triggers sont activés</li>
+                            <li>Alerter immédiatement la direction CENA</li>
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <div class="mt-4 d-flex gap-2 justify-content-center">
+                    <a href="{% url 'auditeurs:logs' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-list"></i> Voir les logs
+                    </a>
+                    <a href="{% url 'auditeurs:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-house"></i> Tableau de bord
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

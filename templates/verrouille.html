@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Accès temporairement verrouillé · VoteSafe</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; margin:0;
+            display:flex; align-items:center; justify-content:center;
+            background:linear-gradient(135deg,#7a1015 0%,#2c3038 100%); padding:1rem; }
+        .card-lock { background:#fff; border-radius:18px; width:100%; max-width:460px;
+            box-shadow:0 20px 60px rgba(0,0,0,.3); padding:2.5rem 2rem; text-align:center; }
+    </style>
+</head>
+<body>
+    <div class="card-lock">
+        <i class="bi bi-shield-lock-fill text-danger" style="font-size:3rem;"></i>
+        <h1 class="h4 fw-bold mt-3 mb-2">Accès temporairement verrouillé</h1>
+        <p class="text-muted mb-3">
+            Trop de tentatives de connexion échouées ont été détectées sur ce
+            compte. Pour protéger l'accès, il est verrouillé pendant un court
+            moment.
+        </p>
+        <div class="alert alert-warning small text-start mb-3">
+            <i class="bi bi-info-circle"></i>
+            Réessayez plus tard. Si vous êtes le titulaire légitime du compte et
+            que le problème persiste, contactez l'administrateur de la CENA.
+            Cet incident est journalisé.
+        </div>
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i> Retour à l'accueil
+        </a>
+    </div>
+</body>
+</html>

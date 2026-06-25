@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}VoteSafe  Vote électronique sécurisé · République du Sénégal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Section hero */
+    .hero {
+        background: linear-gradient(135deg,
+            var(--senegal-vert) 0%, var(--senegal-vert-fonce) 100%);
+        color: white;
+        padding: 4rem 0 5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero::before {
+        content: "";
+        position: absolute;
+        right: -120px; top: -120px;
+        width: 400px; height: 400px;
+        background: rgba(253, 239, 66, 0.1);
+        border-radius: 50%;
+    }
+    .hero h1 { font-weight: 700; font-size: 2.5rem; }
+    @media (min-width: 768px) {
+        .hero h1 { font-size: 3.2rem; }
+    }
+    .hero .lead { font-size: 1.15rem; opacity: 0.95; }
+    .hero .badge-cena {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Sections */
+    section { padding: 4rem 0; }
+    section.bg-alt { background: white; }
+    section h2 {
+        font-weight: 700;
+        margin-bottom: 2rem;
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+    section h2::after {
+        content: "";
+        position: absolute;
+        left: 0; bottom: 0;
+        width: 80px; height: 4px;
+        background: linear-gradient(to right,
+            var(--senegal-vert), var(--senegal-jaune), var(--senegal-rouge));
+        border-radius: 2px;
+    }
+
+    /* Cartes etape */
+    .card-etape {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        height: 100%;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card-etape:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .card-etape .numero {
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        background: var(--senegal-vert);
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+    .card-etape .icon {
+        font-size: 2.5rem;
+        color: var(--senegal-vert);
+        margin-bottom: 0.75rem;
+    }
+
+    /* Stat boxes */
+    .stat-box {
+        text-align: center;
+        padding: 1.5rem;
+    }
+    .stat-box .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--senegal-vert);
+        display: block;
+    }
+    .stat-box .stat-label {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{# ════════════════════════════════════════════════════════════════════ #}
+{# Section Hero                                                          #}
+{# ════════════════════════════════════════════════════════════════════ #}
+<section class="hero">
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge badge-cena mb-3">
+                    <i class="bi bi-shield-check"></i> Commission Électorale Nationale Autonome
+                </span>
+                <h1>Votez en toute sécurité,<br>n'importe où au Sénégal.</h1>
+                <p class="lead mt-3 mb-4">
+                    VoteSafe est la plateforme officielle de vote électronique
+                    sécurisée pour l'élection présidentielle. Votre voix est
+                    chiffrée, votre identité protégée par pseudonymisation,
+                    et chaque opération est auditée de manière immuable.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a href="{% url 'identity:inscription' %}"
+                       class="btn btn-light btn-lg">
+                        <i class="bi bi-person-plus-fill"></i> S'inscrire maintenant
+                    </a>
+                    <a href="#fonctionnement" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-info-circle"></i> Comment ça marche
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ════════════════════════════════════════════════════════════════════ #}
+{# Chiffres cles                                                         #}
+{# ════════════════════════════════════════════════════════════════════ #}
+<section class="bg-alt py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-6 col-md-3 stat-box">
+                <span class="stat-value">AES-256</span>
+                <span class="stat-label">Chiffrement</span>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <span class="stat-value">100%</span>
+                <span class="stat-label">Anonymat du vote</span>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <span class="stat-value">24/7</span>
+                <span class="stat-label">Audit traçable</span>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <span class="stat-value">CENA</span>
+                <span class="stat-label">Validé</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ════════════════════════════════════════════════════════════════════ #}
+{# Comment ca marche                                                     #}
+{# ════════════════════════════════════════════════════════════════════ #}
+<section id="fonctionnement">
+    <div class="container">
+        <h2>Comment ça marche ?</h2>
+        <p class="lead mb-4">
+            Quatre étapes simples pour exercer votre droit de vote en
+            toute confiance.
+        </p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-etape p-4">
+                    <div class="numero">1</div>
+                    <i class="bi bi-person-plus icon"></i>
+                    <h5>Inscrivez-vous</h5>
+                    <p class="small text-muted mb-0">
+                        Saisissez vos informations (N° CNI, carte d'électeur…).
+                        Elles sont vérifiées contre le fichier électoral officiel.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-etape p-4">
+                    <div class="numero">2</div>
+                    <i class="bi bi-shield-lock icon"></i>
+                    <h5>Données chiffrées</h5>
+                    <p class="small text-muted mb-0">
+                        Votre N° CNI est pseudonymisé HMAC-SHA256, vos données
+                        personnelles chiffrées AES-256.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-etape p-4">
+                    <div class="numero">3</div>
+                    <i class="bi bi-envelope-paper icon"></i>
+                    <h5>Votez anonymement</h5>
+                    <p class="small text-muted mb-0">
+                        Le jour du scrutin, soumettez votre vote via un
+                        commitment cryptographique : personne ne peut le lier
+                        à votre identité.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card card-etape p-4">
+                    <div class="numero">4</div>
+                    <i class="bi bi-bar-chart icon"></i>
+                    <h5>Résultats publics</h5>
+                    <p class="small text-muted mb-0">
+                        Après clôture, les votes sont révélés et comptés.
+                        Le journal d'audit immuable permet à tout citoyen
+                        de vérifier l'intégrité.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ════════════════════════════════════════════════════════════════════ #}
+{# Securite                                                              #}
+{# ════════════════════════════════════════════════════════════════════ #}
+<section id="securite" class="bg-alt">
+    <div class="container">
+        <h2>Une sécurité au niveau gouvernemental</h2>
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <h5><i class="bi bi-key text-success"></i> Cryptographie de pointe</h5>
+                <ul class="list-unstyled ms-4">
+                    <li><i class="bi bi-check2 text-success"></i> AES-256 pour les données personnelles</li>
+                    <li><i class="bi bi-check2 text-success"></i> HMAC-SHA256 pour la pseudonymisation</li>
+                    <li><i class="bi bi-check2 text-success"></i> bcrypt rounds=12 pour les mots de passe</li>
+                    <li><i class="bi bi-check2 text-success"></i> Commitment scheme pour l'anonymat du vote</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h5><i class="bi bi-eye-slash text-success"></i> Anonymat structurel</h5>
+                <ul class="list-unstyled ms-4">
+                    <li><i class="bi bi-check2 text-success"></i> Aucune jointure SQL entre identité et vote</li>
+                    <li><i class="bi bi-check2 text-success"></i> NIN jamais stocké en clair</li>
+                    <li><i class="bi bi-check2 text-success"></i> Journal d'audit hash-chaîné immuable</li>
+                    <li><i class="bi bi-check2 text-success"></i> PostgreSQL Row Level Security</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="alert alert-success mt-4 mb-0">
+            <i class="bi bi-info-circle-fill"></i>
+            <strong>Conformité CENA</strong> : VoteSafe respecte intégralement les
+            exigences de sécurité et de transparence définies par la
+            Commission Électorale Nationale Autonome.
+        </div>
+    </div>
+</section>
+
+{# ════════════════════════════════════════════════════════════════════ #}
+{# Appel a l'action final                                                #}
+{# ════════════════════════════════════════════════════════════════════ #}
+<section>
+    <div class="container text-center">
+        <h2 class="d-inline-block">Prêt à exercer votre droit de vote ?</h2>
+        <p class="lead text-muted mb-4 mt-3">
+            L'inscription ne prend que quelques minutes.
+        </p>
+        <a href="{% url 'identity:inscription' %}" class="btn btn-senegal btn-lg">
+            <i class="bi bi-person-plus-fill"></i> Créer mon compte
+        </a>
+    </div>
+</section>
+{% endblock %}

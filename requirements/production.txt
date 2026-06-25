@@ -1,0 +1,12 @@
+# =============================================================================
+# VoteSafe — Dépendances production (extension de base.txt)
+# =============================================================================
+
+-r base.txt
+
+# --- Observabilité production -----------------------------------------------
+sentry-sdk==2.3.1            # Reporting d'erreurs (sans données perso)
+django-prometheus==2.3.1     # Métriques pour monitoring
+
+# --- HashiCorp Vault (production) -------------------------------------------
+hvac==2.2.0                  # Client Python Vault (Sprint 4+)

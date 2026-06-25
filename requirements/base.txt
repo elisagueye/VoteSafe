@@ -1,0 +1,42 @@
+# =============================================================================
+# VoteSafe — Dépendances de base (production + dev)
+# Versions pinnées : reproductibilité garantie, audit safety reproductible.
+# =============================================================================
+
+# --- Framework ---------------------------------------------------------------
+# Django 5.2 LTS (support Python 3.10 → 3.13). On suit les patchs de sécurité :
+# 5.2.14 corrige les advisories CVE-2026 signalées par `safety` sur 5.2.x.
+Django==5.2.14
+# psycopg 3.2+ fournit des wheels Python 3.13 ; les versions 3.1.x sont
+# absentes sur 3.13 → ImportError au `pip install`.
+psycopg[binary]==3.2.9
+
+# --- Cryptographie -----------------------------------------------------------
+# cryptography 46.0.7 corrige les CVE-2026 (OpenSSL bundlé) des branches <46.0.7.
+cryptography==46.0.7
+bcrypt==4.2.1                # Hash de mots de passe, rounds=12 minimum
+
+# --- Cache, sessions, rate-limit --------------------------------------------
+redis==5.2.1                 # Client Redis pour sessions et rate-limit
+django-redis==5.4.0          # Backend cache Django <-> Redis
+
+# --- Sécurité applicative ----------------------------------------------------
+# django-axes 7.x ajoute le support officiel Django 5.x.
+django-axes==7.0.2           # Anti brute-force (Sprint 3)
+django-otp==1.5.4            # 2FA TOTP admin/auditeur (Sprint 3)
+qrcode[pil]==8.0             # Génération QR codes TOTP
+# django-csp 3.8 ne supporte officiellement que Django <=4.2.
+# La 4.0b5 ajoute le support Django 5.x — sera activée au Sprint 4 quand
+# on configurera la CSP. Pour Sprint 0, on retire la dépendance pour
+# éviter un conflit pip au démarrage.
+# django-csp==4.0b5
+
+# --- Notifications -----------------------------------------------------------
+twilio==9.3.7                # SMS Sénégal en sandbox dev
+
+# --- Configuration -----------------------------------------------------------
+python-dotenv==1.2.2         # Chargement .env en dev (1.2.2 corrige l'advisory 94066)
+
+# --- Serveur production (Sprint 4) ------------------------------------------
+gunicorn==23.0.0
+whitenoise==6.8.2

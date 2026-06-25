@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="theme-color" content="#00853f">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Console CENA · VoteSafe{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --vert: #00853f;
+            --vert-fonce: #006a32;
+            --vert-clair: #e8f5ee;
+            --jaune: #fdef42;
+            --rouge: #e31b23;
+            --ink: #1a2230;
+            --muted: #6b7280;
+            --bg: #f1f4f8;
+            --card: #ffffff;
+            --border: #e5e9f0;
+            --sidebar-w: 264px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            min-height: 100vh;
+        }
+        a { text-decoration: none; }
+
+        /* ════════ SIDEBAR ════════ */
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1040;
+            transition: transform .25s ease;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: 1.15rem 1.3rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-brand .logo {
+            width: 38px; height: 26px;
+            border-radius: 4px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 1px 4px rgba(0,0,0,.15);
+        }
+        .sidebar-brand .name { font-weight: 800; font-size: 1.15rem; letter-spacing: -.3px; }
+        .sidebar-brand .name span { color: var(--vert); }
+        .sidebar-brand .sub { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: .75rem .75rem 1.5rem; }
+        .nav-section {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            padding: 1rem .85rem .35rem;
+        }
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .6rem .85rem;
+            border-radius: 9px;
+            color: #41506a;
+            font-weight: 500;
+            font-size: .92rem;
+            margin-bottom: 2px;
+            transition: background .12s, color .12s;
+        }
+        .nav-item-link i { font-size: 1.05rem; width: 20px; text-align: center; }
+        .nav-item-link:hover { background: var(--bg); color: var(--ink); }
+        .nav-item-link.active {
+            background: var(--vert-clair);
+            color: var(--vert-fonce);
+            font-weight: 600;
+        }
+        .nav-item-link.active i { color: var(--vert); }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--vert);
+            color: #fff;
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .1rem .45rem;
+            border-radius: 20px;
+        }
+
+        .sidebar-foot {
+            padding: .9rem 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .user-chip {
+            display: flex; align-items: center; gap: .6rem;
+            padding: .5rem; border-radius: 10px; background: var(--bg);
+        }
+        .user-chip .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--vert); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; flex-shrink: 0;
+        }
+        .user-chip .meta { min-width: 0; }
+        .user-chip .meta .u { font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-chip .meta .r { font-size: .72rem; color: var(--muted); }
+
+        /* ════════ MAIN ════════ */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar {
+            position: sticky; top: 0; z-index: 1030;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: .85rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        }
+        .topbar h1 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+        .topbar .crumb { font-size: .78rem; color: var(--muted); }
+        .burger {
+            display: none; background: none; border: none;
+            font-size: 1.4rem; color: var(--ink); cursor: pointer;
+        }
+        .content { padding: 1.6rem 1.5rem; flex: 1; }
+
+        /* ════════ COMPOSANTS ════════ */
+        .card-soft {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(16,24,40,.04);
+        }
+        .stat-card { padding: 1.25rem 1.4rem; display: flex; align-items: center; gap: 1rem; }
+        .stat-card .ic {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; flex-shrink: 0;
+        }
+        .stat-card .val { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+        .stat-card .lbl { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+        .ic-green { background: var(--vert-clair); color: var(--vert); }
+        .ic-blue  { background: #e7effd; color: #2563eb; }
+        .ic-amber { background: #fef3e2; color: #d97706; }
+        .ic-red   { background: #fdeaea; color: var(--rouge); }
+
+        .btn-cena { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+        .btn-cena:hover { background: var(--vert-fonce); border-color: var(--vert-fonce); color: #fff; }
+        .btn-outline-cena { border-color: var(--vert); color: var(--vert); font-weight: 600; }
+        .btn-outline-cena:hover { background: var(--vert); color: #fff; }
+
+        .badge-statut { font-size: .72rem; font-weight: 700; padding: .3rem .65rem; border-radius: 20px; }
+        .st-preparation { background: #eef1f5; color: #5b6675; }
+        .st-ouverte { background: var(--vert-clair); color: var(--vert-fonce); }
+        .st-cloturee { background: #fef3e2; color: #d97706; }
+        .st-publiee { background: #e7effd; color: #2563eb; }
+
+        .table-clean { margin: 0; }
+        .table-clean thead th {
+            background: #fafbfc; border-bottom: 1px solid var(--border);
+            font-size: .72rem; text-transform: uppercase; letter-spacing: .5px;
+            color: var(--muted); font-weight: 700; padding: .8rem 1rem;
+        }
+        .table-clean tbody td { padding: .85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .table-clean tbody tr:last-child td { border-bottom: none; }
+        .table-clean tbody tr:hover { background: #fafbfc; }
+
+        /* ════════ RESPONSIVE ════════ */
+        .backdrop { display: none; }
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,.25); }
+            .main { margin-left: 0; }
+            .burger { display: inline-flex; }
+            .backdrop.show {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0,0,0,.4); z-index: 1035;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="backdrop" id="backdrop"></div>
+
+    {# ════════ SIDEBAR ════════ #}
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo">
+                <svg width="38" height="26" viewBox="0 0 30 20">
+                    <rect width="10" height="20" fill="#00853f"/>
+                    <rect x="10" width="10" height="20" fill="#fdef42"/>
+                    <rect x="20" width="10" height="20" fill="#e31b23"/>
+                    <polygon points="15,7 15.9,9.6 18.5,9.6 16.3,11.2 17.2,13.8 15,12.2 12.8,13.8 13.7,11.2 11.5,9.6 14.1,9.6" fill="#00853f"/>
+                </svg>
+            </span>
+            <div>
+                <div class="name">Vote<span>Safe</span></div>
+                <div class="sub">Console CENA</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">Pilotage</div>
+            <a href="{% url 'administration:dashboard' %}" class="nav-item-link {% if actif == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord
+            </a>
+
+            <div class="nav-section">Scrutins</div>
+            <a href="{% url 'administration:elections' %}" class="nav-item-link {% if actif == 'elections' %}active{% endif %}">
+                <i class="bi bi-collection"></i> Élections
+            </a>
+            <a href="{% url 'administration:election_creer' %}" class="nav-item-link {% if actif == 'election_creer' %}active{% endif %}">
+                <i class="bi bi-plus-circle"></i> Nouvelle élection
+            </a>
+
+            <div class="nav-section">Électorat</div>
+            <a href="{% url 'administration:electeurs' %}" class="nav-item-link {% if actif == 'electeurs' %}active{% endif %}">
+                <i class="bi bi-people"></i> Électeurs inscrits
+            </a>
+            <a href="{% url 'administration:fichier_electoral' %}" class="nav-item-link {% if actif == 'fichier' %}active{% endif %}">
+                <i class="bi bi-card-list"></i> Fichier électoral
+            </a>
+
+            <div class="nav-section">Sécurité & Audit</div>
+            <a href="{% url 'administration:audit' %}" class="nav-item-link {% if actif == 'audit' %}active{% endif %}">
+                <i class="bi bi-clipboard-check"></i> Journal d'audit
+            </a>
+            <a href="{% url 'administration:comptes' %}" class="nav-item-link {% if actif == 'comptes' %}active{% endif %}">
+                <i class="bi bi-shield-lock"></i> Comptes & rôles
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="user-chip mb-2">
+                <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                <div class="meta">
+                    <div class="u">{{ request.user.username }}</div>
+                    <div class="r">Administrateur</div>
+                </div>
+            </div>
+            <a href="{% url 'administration:logout' %}" class="btn btn-sm btn-outline-secondary w-100">
+                <i class="bi bi-box-arrow-right"></i> Se déconnecter
+            </a>
+        </div>
+    </aside>
+
+    {# ════════ MAIN ════════ #}
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="burger" id="burger" aria-label="Menu"><i class="bi bi-list"></i></button>
+                <div>
+                    <div class="crumb">{% block crumb %}Console d'administration{% endblock %}</div>
+                    <h1>{% block page_title %}Tableau de bord{% endblock %}</h1>
+                </div>
+            </div>
+            <div class="d-none d-sm-flex align-items-center gap-2">
+                <span class="badge rounded-pill" style="background: var(--vert-clair); color: var(--vert-fonce); font-weight:600;">
+                    <i class="bi bi-shield-check"></i> Session sécurisée
+                </span>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="px-4 pt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/admin-console.js' %}?v=2"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

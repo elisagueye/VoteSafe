@@ -1,0 +1,104 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div id="content-main">
+
+    {# ─── Bandeau d'accueil personnalise ──────────────────────────────── #}
+    <div style="background: white; padding: 1.5em 2em; border-left: 5px solid #00853f;
+                margin-bottom: 1.5em; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+        <h2 style="margin-top: 0; color: #00853f;">
+            Bienvenue, {{ user.get_full_name|default:user.username }}
+        </h2>
+        <p style="margin-bottom: 0;">
+            Vous êtes connecté à la <strong>console d'administration VoteSafe</strong>
+            de la République du Sénégal.
+            <br>
+            <small style="color: #b91c1c;">
+                ⚠️ Toute action effectuée ici est journalisée de manière immuable
+                dans le journal d'audit.
+            </small>
+        </p>
+    </div>
+
+    {# ─── Statistiques rapides ────────────────────────────────────────── #}
+    {% if stats %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 1em; margin-bottom: 1.5em;">
+        <div style="background: white; padding: 1.2em; border-radius: 6px; text-align: center;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="font-size: 2em; font-weight: bold; color: #00853f;">{{ stats.nb_electeurs }}</div>
+            <div style="text-transform: uppercase; font-size: 0.75em; color: #6c757d; letter-spacing: 1px;">
+                Électeurs inscrits
+            </div>
+        </div>
+        <div style="background: white; padding: 1.2em; border-radius: 6px; text-align: center;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="font-size: 2em; font-weight: bold; color: #00853f;">{{ stats.nb_eligibles }}</div>
+            <div style="text-transform: uppercase; font-size: 0.75em; color: #6c757d; letter-spacing: 1px;">
+                Pseudonymes éligibles
+            </div>
+        </div>
+        <div style="background: white; padding: 1.2em; border-radius: 6px; text-align: center;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="font-size: 2em; font-weight: bold; color: #00853f;">{{ stats.nb_elections_ouvertes }}</div>
+            <div style="text-transform: uppercase; font-size: 0.75em; color: #6c757d; letter-spacing: 1px;">
+                Élections ouvertes
+            </div>
+        </div>
+        <div style="background: white; padding: 1.2em; border-radius: 6px; text-align: center;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="font-size: 2em; font-weight: bold; color: #00853f;">{{ stats.nb_logs }}</div>
+            <div style="text-transform: uppercase; font-size: 0.75em; color: #6c757d; letter-spacing: 1px;">
+                Entrées d'audit
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {# ─── Liste standard des apps Django ──────────────────────────────── #}
+    {{ block.super }}
+
+    {# ─── Liens rapides vers les actions metier ───────────────────────── #}
+    <div class="module" style="margin-top: 1.5em;">
+        <h2>Actions rapides</h2>
+        <ul style="padding: 1em 1.5em; list-style: none;">
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:elections_election_add' %}">
+                    ➕ Créer une nouvelle élection
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:elections_election_changelist' %}">
+                    🗳️ Gérer les élections (ouverture / clôture / publication)
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:electoral_roll_eligibiliteelectorale_changelist' %}">
+                    📋 Consulter le fichier électoral
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:audit_auditlog_changelist' %}">
+                    📜 Consulter le journal d'audit (lecture seule)
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'audit:verifier' %}">
+                    🔐 Vérifier l'intégrité de la chaîne d'audit
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:auth_group_changelist' %}">
+                    👥 Gérer les groupes et permissions
+                </a>
+            </li>
+            <li style="margin: 0.5em 0;">
+                <a href="{% url 'admin:auth_user_changelist' %}">
+                    🧑‍💼 Gérer les comptes admin / auditeur
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

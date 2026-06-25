@@ -1,0 +1,48 @@
+# =============================================================================
+# VoteSafe — Stack de développement (PostgreSQL + Redis)
+# -----------------------------------------------------------------------------
+# Le serveur Django tourne en local (venv Windows) pour le debug. Cette
+# stack ne fournit que les dépendances externes (DB et cache).
+# Démarrage :
+#   docker compose up -d
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: votesafe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-votesafe}
+      POSTGRES_USER: ${POSTGRES_USER:-votesafe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis dans .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - votesafe_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: votesafe-redis
+    restart: unless-stopped
+    # Mode sécurisé : pas de port exposé en clair sur le réseau d'entreprise
+    # côté prod, mais en dev local on expose 6379 pour le venv Django.
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - votesafe_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  votesafe_pg_data:
+  votesafe_redis_data:

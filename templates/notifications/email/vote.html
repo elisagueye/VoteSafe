@@ -1,0 +1,33 @@
+{# Email HTML confirmation de vote — AUCUN candidat ni code (anonymat). #}
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Vote confirmé — VoteSafe</title></head>
+<body style="font-family: system-ui, sans-serif; max-width: 600px; margin: 2em auto; padding: 1em;">
+    <h1 style="color: #00853f;">Vote confirmé</h1>
+
+    <p>Bonjour,</p>
+    <p>Nous confirmons que votre vote a bien été <strong>enregistré</strong>.</p>
+
+    <table style="background: #f5f5f5; padding: 0.8em 1em; border-left: 4px solid #00853f; width: 100%;">
+        <tr><td><strong>Élection :</strong></td><td>{{ election_titre }}</td></tr>
+        <tr><td><strong>Date :</strong></td><td>{{ date_vote }}</td></tr>
+    </table>
+
+    <h3 style="color: #b45309;">⚠️ Conservez votre récépissé</h3>
+    <p>
+        Le fichier récépissé téléchargé lors de votre vote contient votre
+        <strong>code de preuve</strong>. Il vous permettra de révéler et faire
+        comptabiliser votre vote après la clôture. Gardez-le en lieu sûr.
+    </p>
+
+    <p style="background: #e8f5e9; padding: 0.8em 1em; border-radius: 6px;">
+        🔒 <strong>Votre vote reste totalement secret.</strong> Ni cet email,
+        ni nos serveurs ne contiennent l'information de votre choix.
+    </p>
+
+    <hr style="margin-top: 2em; border: none; border-top: 1px solid #ddd;">
+    <p style="font-size: 0.85em; color: #888;">
+        Ne répondez pas à cet email. Pour toute question, contactez la CENA.
+    </p>
+</body>
+</html>

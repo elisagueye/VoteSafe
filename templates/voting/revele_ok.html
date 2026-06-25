@@ -1,0 +1,27 @@
+{% extends "base_electeur.html" %}
+
+{% block title %}Vote révélé · VoteSafe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-7 col-lg-5">
+            <div class="card card-institutionnelle text-center">
+                <div class="card-body p-4 p-md-5">
+                    <div class="display-1 text-success mb-3">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h1 class="h3">Vote révélé</h1>
+                    <p class="text-muted">
+                        Votre vote pour <strong>{{ election.titre }}</strong>
+                        est désormais comptabilisé.
+                    </p>
+                    <a href="{% url 'auth_session:dashboard' %}" class="btn btn-senegal mt-3">
+                        <i class="bi bi-house"></i> Retour au tableau de bord
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

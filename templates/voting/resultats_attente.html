@@ -1,0 +1,30 @@
+{% extends base_template|default:"base.html" %}
+{% block title %}Résultats à venir · VoteSafe{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-7">
+            <div class="card card-institutionnelle text-center">
+                <div class="card-body p-4 p-md-5">
+                    <i class="bi bi-hourglass-split display-1 text-warning mb-3"></i>
+                    <h1 class="h3">Résultats en attente de publication</h1>
+                    <p class="text-muted">
+                        L'élection <strong>{{ election.titre }}</strong> est en phase
+                        {{ election.get_statut_display|lower }}. Les résultats seront
+                        publiés une fois toutes les opérations terminées.
+                    </p>
+                    {% if request.electeur %}
+                    <a href="{% url 'auth_session:dashboard' %}" class="btn btn-senegal mt-3">
+                        <i class="bi bi-house"></i> Retour à mon espace
+                    </a>
+                    {% else %}
+                    <a href="{% url 'home' %}" class="btn btn-senegal mt-3">
+                        <i class="bi bi-house"></i> Retour à l'accueil
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

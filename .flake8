@@ -1,0 +1,16 @@
+[flake8]
+max-line-length = 100
+# E203/W503 : conflits connus avec Black/PEP8.
+# S101/S104/S105/S106 (flake8-bandit) : asserts de test, bind conteneur et
+# credentials de démo — déjà audités par Bandit standalone (gate de sécurité
+# réel, avec bandit.yaml + annotations # nosec). On évite la double détection.
+extend-ignore = E203, W503, S101, S104, S105, S106
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    migrations,
+    staticfiles
+per-file-ignores =
+    __init__.py: F401

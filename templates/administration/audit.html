@@ -1,0 +1,45 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Journal d'audit · Console CENA{% endblock %}
+{% block crumb %}Sécurité & Audit{% endblock %}
+{% block page_title %}Journal d'audit{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <select name="action" class="form-select form-select-sm" style="min-width:220px;">
+            <option value="">— Toutes les actions —</option>
+            {% for v, lbl in actions %}
+                <option value="{{ v }}" {% if filtre_action == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-cena"><i class="bi bi-funnel"></i> Filtrer</button>
+    </form>
+    <a href="{% url 'administration:audit_verifier' %}" class="btn btn-sm btn-outline-cena">
+        <i class="bi bi-shield-check"></i> Vérifier l'intégrité
+    </a>
+</div>
+
+<div class="card-soft">
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead><tr><th>ID</th><th>Horodatage</th><th>Action</th><th class="d-none d-md-table-cell">Acteur</th><th class="d-none d-lg-table-cell">Détail</th><th>Hash</th></tr></thead>
+            <tbody>
+            {% for log in page %}
+                <tr>
+                    <td class="fw-semibold">#{{ log.id }}</td>
+                    <td class="small font-monospace">{{ log.horodatage|date:"Y-m-d H:i:s" }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ log.action }}</span></td>
+                    <td class="d-none d-md-table-cell"><code class="small">{{ log.acteur|slice:":14" }}…</code></td>
+                    <td class="d-none d-lg-table-cell"><code class="small">{{ log.detail }}</code></td>
+                    <td><code class="small text-muted">{{ log.hash_entree|slice:":10" }}…</code></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Aucune entrée.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include "administration/_pagination.html" %}
+{% endblock %}

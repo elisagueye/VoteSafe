@@ -1,0 +1,105 @@
+{% extends "base_electeur.html" %}
+
+{% block title %}Mon espace · VoteSafe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3 mb-1">
+                <i class="bi bi-person-circle text-success"></i> Mon espace électeur
+            </h1>
+            <p class="text-muted small mb-0">
+                Bureau de vote : <strong>{{ electeur.bureau_vote.lieu_vote.nom }}</strong>
+                 Bureau n° {{ electeur.bureau_vote.numero }}
+            </p>
+        </div>
+    </div>
+
+    {# ─── Elections ouvertes ─────────────────────────────────────────── #}
+    {% if elections_ouvertes %}
+    <h5 class="text-success mb-3">
+        <i class="bi bi-broadcast"></i> Scrutin en cours
+    </h5>
+    <div class="row g-3 mb-4">
+        {% for e in elections_ouvertes %}
+        <div class="col-12 col-md-6">
+            <div class="card card-institutionnelle h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ e.titre }}</h5>
+                        <span class="badge bg-success">OUVERTE</span>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        Clôture : {{ e.date_cloture|date:"d/m/Y H:i" }}<br>
+                        {{ e.get_type_election_display }} — Tour {{ e.tour }}
+                    </p>
+                    <a href="{% url 'voting:vote_form' e.id %}" class="btn btn-senegal w-100">
+                        <i class="bi bi-check2-square"></i> Voter maintenant
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ─── Elections cloturees : revelation ───────────────────────────── #}
+    {% if elections_cloturees %}
+    <h5 class="text-warning mb-3">
+        <i class="bi bi-envelope-paper"></i> En attente de révélation
+    </h5>
+    <div class="row g-3 mb-4">
+        {% for e in elections_cloturees %}
+        <div class="col-12 col-md-6">
+            <div class="card card-institutionnelle h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ e.titre }}</h5>
+                        <span class="badge bg-warning text-dark">CLÔTURÉE</span>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        Révélez votre vote en saisissant le nonce que vous
+                        avez conservé lors du scrutin.
+                    </p>
+                    <a href="{% url 'voting:reveler_form' e.id %}"
+                       class="btn btn-outline-senegal w-100">
+                        <i class="bi bi-unlock"></i> Révéler mon vote
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ─── Resultats publies ──────────────────────────────────────────── #}
+    {% if elections_publiees %}
+    <h5 class="text-muted mb-3">
+        <i class="bi bi-bar-chart"></i> Résultats publiés
+    </h5>
+    <div class="list-group">
+        {% for e in elections_publiees %}
+        <a href="{% url 'voting:resultats' e.id %}"
+           class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>{{ e.titre }}
+                    <small class="text-muted">— {{ e.date_cloture|date:"d/m/Y" }}</small>
+                </span>
+                <i class="bi bi-chevron-right text-muted"></i>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ─── Etat vide ──────────────────────────────────────────────────── #}
+    {% if not elections_ouvertes and not elections_cloturees and not elections_publiees %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-calendar-x display-4 d-block mb-2"></i>
+        <strong>Aucune élection en cours</strong> pour le moment.<br>
+        Vous serez notifié(e) par email à l'ouverture du prochain scrutin.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

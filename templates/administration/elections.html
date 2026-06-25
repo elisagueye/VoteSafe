@@ -1,0 +1,41 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Élections · Console CENA{% endblock %}
+{% block crumb %}Scrutins{% endblock %}
+{% block page_title %}Élections{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'administration:election_creer' %}" class="btn btn-cena">
+        <i class="bi bi-plus-circle"></i> Nouvelle élection
+    </a>
+</div>
+
+<div class="card-soft">
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead>
+                <tr><th>Titre</th><th>Type</th><th>Statut</th><th>Candidats</th><th>Votes</th><th>Clôture</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for e in elections %}
+                <tr>
+                    <td class="fw-semibold">{{ e.titre }}<div class="small text-muted">Tour {{ e.tour }}</div></td>
+                    <td class="small">{{ e.get_type_election_display }}</td>
+                    <td><span class="badge-statut st-{{ e.statut|lower }}">{{ e.get_statut_display }}</span></td>
+                    <td>{{ e.nb_candidats }}</td>
+                    <td>{{ e.nb_votes }}</td>
+                    <td class="small text-muted">{{ e.date_cloture|date:"d/m/Y H:i" }}</td>
+                    <td><a href="{% url 'administration:election_detail' e.id %}" class="btn btn-sm btn-outline-cena">
+                        <i class="bi bi-gear"></i> Gérer</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox display-6 d-block mb-2 opacity-50"></i>
+                    Aucune élection créée.
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

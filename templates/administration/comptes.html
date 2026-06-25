@@ -1,0 +1,81 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Comptes & rôles · Console CENA{% endblock %}
+{% block crumb %}Sécurité & Audit{% endblock %}
+{% block page_title %}Comptes & rôles{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-green"><i class="bi bi-shield-fill"></i></div>
+            <div><div class="val">{{ nb_admins }}</div><div class="lbl">Administrateurs</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-blue"><i class="bi bi-eye-fill"></i></div>
+            <div><div class="val">{{ nb_auditeurs }}</div><div class="lbl">Auditeurs</div></div>
+        </div>
+    </div>
+</div>
+
+{# ── Création rapide d'un auditeur (sans Django admin) ── #}
+<div class="card-soft mb-3">
+    <div class="p-3 border-bottom"><strong><i class="bi bi-person-plus text-success"></i> Créer un compte auditeur</strong></div>
+    <div class="p-3">
+        <form method="post" action="{% url 'administration:compte_creer_auditeur' %}" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Nom d'utilisateur</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Email</label>
+                <input type="email" name="email" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Mot de passe (≥ 12)</label>
+                <input type="password" name="password" minlength="12" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-cena w-100"><i class="bi bi-plus"></i> Créer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-soft">
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <strong><i class="bi bi-people text-success"></i> Comptes de gestion</strong>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Groupes</th><th>Statut</th></tr></thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td class="fw-semibold">{{ u.username }}</td>
+                    <td class="small text-muted">{{ u.email|default:"—" }}</td>
+                    <td>
+                        {% if u.is_superuser %}<span class="badge bg-success">Administrateur</span>
+                        {% elif u.is_staff %}<span class="badge bg-primary">Personnel</span>
+                        {% else %}<span class="badge bg-secondary">Standard</span>{% endif %}
+                    </td>
+                    <td class="small">
+                        {% for g in u.groups.all %}<span class="badge bg-light text-dark border">{{ g.name }}</span> {% empty %}—{% endfor %}
+                    </td>
+                    <td>
+                        {% if u.is_active %}<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Actif</span>
+                        {% else %}<span class="text-muted small"><i class="bi bi-x-circle"></i> Inactif</span>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-2">
+    <i class="bi bi-info-circle"></i> La création/édition fine des comptes et permissions
+    se fait via l'interface Django sécurisée (<a href="{% url 'admin:index' %}" target="_blank">django-admin</a>).
+</p>
+{% endblock %}

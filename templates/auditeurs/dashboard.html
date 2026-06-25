@@ -1,0 +1,116 @@
+{% extends "auditeurs/base_auditeur.html" %}
+{% block title %}Tableau de bord · Auditeur{% endblock %}
+{% block topbar_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4">Vue d'ensemble du journal d'audit</h1>
+
+{# ─── Stats principales ──────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="display-6 fw-bold text-success">{{ stats.total_logs }}</div>
+                <small class="text-uppercase text-muted">Total entrées</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="display-6 fw-bold text-primary">{{ stats.logs_24h }}</div>
+                <small class="text-uppercase text-muted">Dernières 24 h</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="display-6 fw-bold text-info">{{ stats.logs_7j }}</div>
+                <small class="text-uppercase text-muted">Sur 7 jours</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="display-6 fw-bold {% if stats.logs_ruptures %}text-danger{% else %}text-success{% endif %}">
+                    {{ stats.logs_ruptures }}
+                </div>
+                <small class="text-uppercase text-muted">Ruptures détectées</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ─── Stats specifiques 24h ──────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small">Inscriptions (24h)</h6>
+                <div class="h3 mb-0">{{ stats.logs_inscription_24h }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small">Votes soumis (24h)</h6>
+                <div class="h3 mb-0">{{ stats.logs_votes_24h }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small">Échecs de connexion (24h)</h6>
+                <div class="h3 mb-0 {% if stats.logs_login_echec_24h > 50 %}text-danger{% endif %}">
+                    {{ stats.logs_login_echec_24h }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ─── Repartition par action ─────────────────────────────────────── #}
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <strong>Top 10 actions</strong>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for r in repartition %}
+                <div class="list-group-item d-flex justify-content-between">
+                    <span><code>{{ r.action }}</code></span>
+                    <strong>{{ r.total }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Dernières entrées</strong>
+                <a href="{% url 'auditeurs:logs' %}" class="small text-decoration-none">
+                    Voir tout →
+                </a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for log in derniers %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <small><code>#{{ log.id }}</code> · <strong>{{ log.action }}</strong></small>
+                        <small class="text-muted">{{ log.horodatage|date:"d/m H:i" }}</small>
+                    </div>
+                    <small class="text-muted">{{ log.acteur|slice:":16" }}…</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

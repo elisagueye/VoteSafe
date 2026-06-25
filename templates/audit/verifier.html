@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Vérification chaîne d'audit · VoteSafe{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8">
+            <h1 class="h4 mb-3">
+                <i class="bi bi-shield-check text-success"></i>
+                Vérification de la chaîne d'audit
+            </h1>
+
+            <div class="card card-institutionnelle">
+                <div class="card-body">
+                    {% if resultat.chaine_intacte %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-check-circle-fill display-1 text-success"></i>
+                            <h2 class="h5 mt-3 text-success">CHAÎNE INTACTE</h2>
+                            <p>
+                                Les <strong>{{ resultat.total_entrees }}</strong>
+                                entrées du journal forment une chaîne cohérente.
+                                Aucune modification rétroactive détectée.
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-exclamation-triangle-fill display-1 text-danger"></i>
+                            <h2 class="h5 mt-3 text-danger">RUPTURE DÉTECTÉE</h2>
+                            <p>
+                                La chaîne a été cassée à partir de l'entrée
+                                <strong>#{{ resultat.id_premiere_rupture }}</strong>.<br>
+                                Total scanné : {{ resultat.total_entrees }}.
+                            </p>
+                            <p class="small text-muted">
+                                <strong>Action requise :</strong> investiguer immédiatement
+                                la cause (logs Postgres, RLS, triggers).
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p class="mt-3">
+                <a href="{% url 'audit:liste_logs' %}" class="text-decoration-none">
+                    <i class="bi bi-arrow-left"></i> Retour au journal
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

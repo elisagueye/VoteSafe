@@ -1,0 +1,20 @@
+Bonjour,
+
+Nous confirmons que votre vote a bien été enregistré.
+
+Élection : {{ election_titre }}
+Date     : {{ date_vote }}
+
+IMPORTANT — Conservez votre récépissé
+Le fichier récépissé téléchargé lors de votre vote contient votre code de
+preuve. Il vous permettra de révéler et faire comptabiliser votre vote après
+la clôture du scrutin. Gardez-le en lieu sûr.
+
+Votre vote reste totalement secret : ni cet email, ni nos serveurs ne
+contiennent l'information de votre choix.
+
+Cordialement,
+L'équipe VoteSafe — CENA
+
+---
+Ne répondez pas à cet email. Pour toute question, contactez la CENA.

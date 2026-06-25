@@ -1,0 +1,100 @@
+{% extends "base_electeur.html" %}
+{% load static %}
+
+{% block title %}Révélation — {{ election.titre }} · VoteSafe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-7">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{% url 'auth_session:dashboard' %}" class="text-decoration-none">Mon espace</a></li>
+                    <li class="breadcrumb-item active">Révéler mon vote</li>
+                </ol>
+            </nav>
+
+            <div class="card card-institutionnelle">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-warning text-dark mb-3">RÉVÉLATION</span>
+                        <h1 class="h3">{{ election.titre }}</h1>
+                        <p class="text-muted small">
+                            Le scrutin est clôturé. Révélez votre vote pour qu'il soit
+                            comptabilisé.
+                        </p>
+                    </div>
+
+                    {# Auto-rempli depuis ce navigateur #}
+                    <div id="autofill-info" class="alert alert-success d-none">
+                        <i class="bi bi-magic"></i>
+                        <strong>Tout est prêt !</strong> Nous avons retrouvé votre vote
+                        pour <strong id="autofill-nom">—</strong> sur cet appareil.
+                        Cliquez simplement sur « Révéler mon vote ».
+                    </div>
+
+                    {# Saisie manuelle (autre appareil) #}
+                    <div id="manual-info" class="alert alert-info d-none small">
+                        <i class="bi bi-info-circle"></i>
+                        Vous révélez depuis un autre appareil ? Pas de souci : ouvrez
+                        votre <strong>récépissé</strong> (fichier téléchargé le jour du
+                        vote), sélectionnez votre candidat et collez votre
+                        <strong>code de preuve</strong> ci-dessous.
+                    </div>
+
+                    {% if erreur %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill"></i> {{ erreur }}
+                        </div>
+                    {% endif %}
+
+                    <form id="reveal-form" method="post"
+                          action="{% url 'voting:reveler' election.id %}"
+                          data-election-id="{{ election.id }}" novalidate>
+                        {% csrf_token %}
+
+                        <h6 class="mt-2 mb-3">Votre candidat</h6>
+                        <div class="list-group mb-4">
+                            {% for c in candidats %}
+                            <label class="list-group-item d-flex gap-3 align-items-center">
+                                <input type="radio" class="form-check-input flex-shrink-0"
+                                       name="candidat_id" value="{{ c.id }}"
+                                       data-numero="{{ c.numero_ordre }}" required>
+                                <span><strong>{{ c.numero_ordre }}. {{ c.nom_complet }}</strong>
+                                    {% if c.parti %}<br><small class="text-muted">{{ c.parti }}</small>{% endif %}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nonce" class="form-label fw-semibold">
+                                <i class="bi bi-key"></i> Code de preuve
+                            </label>
+                            <input type="text" id="nonce" name="nonce"
+                                   class="form-control form-control-lg font-monospace"
+                                   placeholder="Collez votre code (64 caractères)"
+                                   minlength="64" maxlength="64" required
+                                   pattern="[0-9a-fA-F]{64}" autocomplete="off">
+                            <div class="form-text small">
+                                Figure sur votre récépissé. Pré-rempli si vous votez
+                                depuis le même appareil.
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-senegal btn-lg">
+                                <i class="bi bi-unlock"></i> Révéler mon vote
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'voting/reveal.js' %}"></script>
+{% endblock %}

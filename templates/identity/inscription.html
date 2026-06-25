@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inscription · VoteSafe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
+
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item active">Inscription</li>
+                </ol>
+            </nav>
+
+            <div class="card card-institutionnelle">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <span class="badge badge-cena mb-3">
+                            <i class="bi bi-shield-check"></i> Démarche officielle
+                        </span>
+                        <h1 class="h3 mb-2">Inscription des électeurs</h1>
+                        <p class="text-muted small mb-0" id="etape-indicateur">Étape 1 sur 3</p>
+                    </div>
+
+                    {# ─── Barre de progression ──────────────────────────── #}
+                    <div class="progress mb-4" style="height: 8px;">
+                        <div id="progress-bar" class="progress-bar bg-success"
+                             role="progressbar" style="width: 33%;"
+                             aria-valuenow="33" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+
+                    <div class="alert alert-light border small d-flex gap-2 mb-4">
+                        <i class="bi bi-lock-fill text-success"></i>
+                        <div>Vos informations doivent correspondre exactement à celles du
+                        fichier électoral. Elles sont chiffrées (AES-256) et votre numéro
+                        CNI est pseudonymisé (HMAC-SHA256).</div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form id="inscription-form" method="post" novalidate>
+                        {% csrf_token %}
+
+                        {# ═══ ÉTAPE 1 : Identité ═══════════════════════════ #}
+                        <div data-etape="1">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-person-vcard"></i> 1. Votre identité
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.num_cni %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.sexe %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.num_carte_electeur %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.nom %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.prenoms %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.date_naissance %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.lieu_naissance %}</div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg"></i> Annuler
+                                </a>
+                                <button type="button" class="btn btn-senegal" data-suivant>
+                                    Suivant <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {# ═══ ÉTAPE 2 : Coordonnées ════════════════════════ #}
+                        <div data-etape="2" class="d-none">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-telephone"></i> 2. Vos coordonnées
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-12">{% include "identity/_field.html" with field=form.adresse %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.telephone %}</div>
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.email %}</div>
+                            </div>
+                            <div class="alert alert-info small mt-3">
+                                <i class="bi bi-envelope"></i> Vous recevrez vos confirmations
+                                (inscription, vote) à cette adresse email.
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary" data-precedent>
+                                    <i class="bi bi-arrow-left"></i> Précédent
+                                </button>
+                                <button type="button" class="btn btn-senegal" data-suivant>
+                                    Suivant <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {# ═══ ÉTAPE 3 : Mot de passe ═══════════════════════ #}
+                        <div data-etape="3" class="d-none">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-key"></i> 3. Sécurisez votre compte
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">{% include "identity/_field.html" with field=form.mot_de_passe %}</div>
+                                <div class="col-md-6">
+                                    {% include "identity/_field.html" with field=form.mot_de_passe_confirmation %}
+                                    <div id="mdp-aide" class="form-text small"></div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning small mt-3">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Conservez votre mot de passe : il ne peut pas être réinitialisé
+                                sans contact avec la CENA.
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary" data-precedent>
+                                    <i class="bi bi-arrow-left"></i> Précédent
+                                </button>
+                                <button type="submit" class="btn btn-senegal btn-lg">
+                                    <i class="bi bi-check2-circle"></i> Confirmer mon inscription
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+            <p class="text-muted small text-center mt-3">
+                <i class="bi bi-shield-lock"></i> Connexion sécurisée  chiffrement
+                en transit (HTTPS) et au repos (AES-256).
+                Déjà inscrit ? <a href="{% url 'auth_session:login' %}" class="text-success fw-semibold">Se connecter</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/inscription.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Tableau de bord · Console CENA{% endblock %}
+{% block crumb %}Pilotage{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+{# ── Statistiques ── #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-green"><i class="bi bi-people-fill"></i></div>
+            <div><div class="val">{{ stats.electeurs }}</div><div class="lbl">Électeurs inscrits</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-blue"><i class="bi bi-card-list"></i></div>
+            <div><div class="val">{{ stats.eligibles }}</div><div class="lbl">Pseudonymes éligibles</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-amber"><i class="bi bi-broadcast"></i></div>
+            <div><div class="val">{{ stats.elections_ouvertes }}</div><div class="lbl">Scrutins ouverts</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-soft stat-card">
+            <div class="ic ic-green"><i class="bi bi-clipboard-check"></i></div>
+            <div><div class="val">{{ stats.logs }}</div><div class="lbl">Entrées d'audit</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    {# ── Élections récentes ── #}
+    <div class="col-lg-7">
+        <div class="card-soft h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                <strong><i class="bi bi-collection text-success"></i> Élections récentes</strong>
+                <a href="{% url 'administration:elections' %}" class="small text-decoration-none">Tout voir →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-clean">
+                    <thead><tr><th>Titre</th><th>Statut</th><th>Clôture</th><th></th></tr></thead>
+                    <tbody>
+                    {% for e in elections %}
+                        <tr>
+                            <td class="fw-semibold">{{ e.titre }}</td>
+                            <td><span class="badge-statut st-{{ e.statut|lower }}">{{ e.get_statut_display }}</span></td>
+                            <td class="text-muted small">{{ e.date_cloture|date:"d/m/Y H:i" }}</td>
+                            <td><a href="{% url 'administration:election_detail' e.id %}" class="btn btn-sm btn-outline-cena">Gérer</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">Aucune élection. <a href="{% url 'administration:election_creer' %}">En créer une</a>.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {# ── Intégrité + activité ── #}
+    <div class="col-lg-5">
+        <div class="card-soft mb-3 p-3">
+            <div class="d-flex align-items-center gap-3">
+                {% if chaine_ok %}
+                    <div class="ic ic-green" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-success">Chaîne d'audit intacte</div>
+                        <div class="small text-muted">Aucune altération détectée</div>
+                    </div>
+                {% else %}
+                    <div class="ic ic-red" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-danger">Rupture détectée !</div>
+                        <a href="{% url 'administration:audit_verifier' %}" class="small">Investiguer</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-soft p-3 mb-3">
+            <div class="row text-center">
+                <div class="col-6 border-end">
+                    <div class="h4 mb-0 text-success">{{ stats.inscriptions_24h }}</div>
+                    <div class="small text-muted">Inscriptions 24h</div>
+                </div>
+                <div class="col-6">
+                    <div class="h4 mb-0 text-success">{{ stats.votes_24h }}</div>
+                    <div class="small text-muted">Votes 24h</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-soft">
+            <div class="p-3 border-bottom"><strong><i class="bi bi-activity text-success"></i> Activité récente</strong></div>
+            <div class="list-group list-group-flush">
+                {% for log in derniers_logs %}
+                <div class="list-group-item border-0 px-3 py-2">
+                    <div class="d-flex justify-content-between">
+                        <small class="fw-semibold">{{ log.action }}</small>
+                        <small class="text-muted">{{ log.horodatage|date:"d/m H:i" }}</small>
+                    </div>
+                    <small class="text-muted font-monospace">{{ log.acteur|slice:":14" }}…</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

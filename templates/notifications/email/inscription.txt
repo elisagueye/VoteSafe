@@ -1,0 +1,14 @@
+Bonjour {{ prenom }},
+
+Votre inscription sur VoteSafe est validée.
+
+Votre bureau de vote : {{ nom_bureau }}
+
+Conservez précieusement votre mot de passe — il n'est jamais transmis et ne peut
+pas être réinitialisé sans contact avec la CENA.
+
+Cordialement,
+L'équipe VoteSafe.
+
+---
+Ne répondez pas à cet email. Pour toute question, contactez la CENA.

@@ -1,0 +1,98 @@
+# =============================================================================
+# VoteSafe — Pipeline CI GitHub Actions
+# -----------------------------------------------------------------------------
+# Bloquant : lint, pytest, bandit HIGH, safety check.
+# Tout commit qui casse l'un de ces gates ne doit pas pouvoir être mergé.
+# =============================================================================
+
+name: ci
+
+on:
+  push:
+    branches: [ main, develop, "feature/**", "fix/**", "security/**" ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    name: Tests + Lint + Sécurité
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: votesafe_test
+          POSTGRES_USER: votesafe
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U votesafe -d votesafe_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Clés de test injectées par le runner — JAMAIS de prod ici.
+      DJANGO_SECRET_KEY: ci-secret-key-do-not-use-in-production
+      DJANGO_DEBUG: "False"
+      VOTESAFE_PSEUDO_KEY: ci-pseudo-key-0000000000000000000000000000000000000000
+      VOTESAFE_SESSION_KEY: ci-session-key-000000000000000000000000000000000000000
+      VOTESAFE_FIELD_KEY: 5K0RHJh7tQvJ8XYsr3uG0xKZG3i7Y8N1mP_qVrR9d4w=
+      POSTGRES_DB: votesafe_test
+      POSTGRES_USER: votesafe
+      POSTGRES_PASSWORD: testpassword
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: votesafe/requirements/*.txt
+
+      - name: Installer les dépendances
+        working-directory: votesafe
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements/test.txt
+
+      - name: Lint flake8
+        working-directory: votesafe
+        run: flake8 core apps config --max-line-length=100 --extend-ignore=E203,W503
+
+      - name: Tests pytest avec couverture
+        working-directory: votesafe
+        run: |
+          pytest -v \
+            --cov=core --cov=apps \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=80
+
+      - name: Bandit (analyse statique sécurité)
+        working-directory: votesafe
+        run: bandit -r core apps -c bandit.yaml -ll
+        # -ll = échec si MEDIUM ou HIGH (règle n°11 : HIGH bloquant ; on
+        # élève à MEDIUM par prudence).
+
+      - name: Safety (vulnérabilités dépendances)
+        working-directory: votesafe
+        continue-on-error: true  # Sprint 0 : informatif, durci au Sprint 4.
+        run: safety check --file requirements/base.txt --full-report

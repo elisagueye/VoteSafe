@@ -1,0 +1,80 @@
+# =============================================================================
+# VoteSafe — .gitignore
+# Règle de sécurité non-négociable : aucun secret ne doit franchir cette barrière.
+# =============================================================================
+
+# --- Secrets et clés ---------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+.vault-token
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Environnements virtuels -------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# --- Django ------------------------------------------------------------------
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# --- Tests & couverture ------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.tox/
+.nox/
+.hypothesis/
+
+# --- Outils sécurité ---------------------------------------------------------
+bandit-report.json
+bandit-report.html
+safety-report.json
+
+# --- IDE & OS ----------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Docker ------------------------------------------------------------------
+.docker/
+docker-compose.override.yml
+
+# --- Données électorales (NE JAMAIS COMMIT) ----------------------------------
+*.csv.enc
+fichier_electoral*.csv
+exports/
+backups/
